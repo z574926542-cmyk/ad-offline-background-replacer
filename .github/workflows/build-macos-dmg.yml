@@ -1,0 +1,32 @@
+name: Build macOS DMG
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-macos-dmg:
+    name: Build OfflineBackgroundReplacer DMG
+    runs-on: macos-13
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build DMG
+        run: |
+          chmod +x scripts/build_macos_dmg.sh
+          scripts/build_macos_dmg.sh
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OfflineBackgroundReplacer-macos-dmg
+          path: release/macos/OfflineBackgroundReplacer_macos.dmg
+          if-no-files-found: error

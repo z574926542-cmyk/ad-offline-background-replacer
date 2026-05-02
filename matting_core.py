@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 from typing import Optional, Tuple, Union
 
@@ -10,7 +11,14 @@ import onnxruntime as ort
 from PIL import Image, ImageColor, ImageFilter
 
 
-BASE_DIR = Path(__file__).resolve().parent
+def _resource_base_dir() -> Path:
+    """返回资源目录，兼容源码运行和 PyInstaller 打包后的 .app/.exe。"""
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(sys._MEIPASS)  # type: ignore[attr-defined]
+    return Path(__file__).resolve().parent
+
+
+BASE_DIR = _resource_base_dir()
 MODELS_DIR = BASE_DIR / "models"
 
 
